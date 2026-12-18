@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>穎溪 · 烏龜健康分析</title>
-<meta name="description" content="每天上傳一段烏龜影片，在瀏覽器裡偵測烏龜、計算肢體活動速度，並用儀表看健康指數。">
+<title>甜甜圈 · 烏龜健康分析</title>
+<meta name="description" content="每天上傳一段甜甜圈的影片，在瀏覽器裡找出牠、計算肢體活動速度，並用儀表看健康指數。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='18' ry='14' fill='%2363b85a'/%3E%3Ccircle cx='32' cy='18' r='8' fill='%238fd18a'/%3E%3Ccircle cx='29' cy='17' r='1.4' fill='%23243128'/%3E%3Ccircle cx='35' cy='17' r='1.4' fill='%23243128'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,8 +204,8 @@
   <header>
     <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#turtle"/></svg>
     <div>
-      <h1>穎溪健康站</h1>
-      <p>每天一段烏龜影片，看牠今天活不活潑</p>
+      <h1>甜甜圈健康站</h1>
+      <p>每天一段影片，看甜甜圈今天活不活潑</p>
     </div>
   </header>
 
@@ -232,26 +232,26 @@
           <div class="gauge-num" id="gaugeNum">–</div>
         </div>
         <p class="gauge-label" id="gaugeLabel">等一段影片</p>
-        <p class="gauge-tip" id="gaugeTip">上傳今天的烏龜影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。</p>
+        <p class="gauge-tip" id="gaugeTip">上傳今天的甜甜圈影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。</p>
         <div class="stats">
           <div class="stat"><b id="statLimb">–</b><span>肢體活動</span></div>
           <div class="stat"><b id="statSpeed">–</b><span>泳速 殼長/秒</span></div>
           <div class="stat"><b id="statActive">–</b><span>有在動的時間</span></div>
-          <div class="stat"><b id="statSeen">–</b><span>有找到烏龜</span></div>
+          <div class="stat"><b id="statSeen">–</b><span>有找到甜甜圈</span></div>
         </div>
         <svg class="spark" id="spark" viewBox="0 0 320 54" aria-hidden="true"></svg>
       </article>
 
       <article class="card upload-card">
         <h2>今日觀察</h2>
-        <p style="margin:0;color:var(--muted);line-height:1.55">選一天、放上一段烏龜在缸裡的影片。分析在這台裝置上完成，影片不會送出。</p>
+        <p style="margin:0;color:var(--muted);line-height:1.55">選一天、放上一段甜甜圈在缸裡的影片。分析在這台裝置上完成，影片不會送出。</p>
         <div class="row">
           <label class="field">日期
             <input id="date" type="date">
           </label>
         </div>
         <div class="drop" id="drop">
-          <input id="file" type="file" accept="video/*" aria-label="選擇烏龜影片">
+          <input id="file" type="file" accept="video/*" aria-label="選擇甜甜圈的影片">
           <div>
             <strong>把影片拖進來，或點這裡選檔</strong>
             <span>手機直拍、橫拍都可以。殼要清楚，淺色缸底最準。</span>
@@ -272,7 +272,7 @@
 
     <section class="card stage-card" id="stageCard" hidden>
       <div class="stage-head">
-        <h2>正在看穎溪</h2>
+        <h2>正在看甜甜圈</h2>
         <span id="liveTag" style="color:var(--muted)">準備中</span>
       </div>
       <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
@@ -315,7 +315,7 @@
   </main>
   <footer>
     健康指數是活動量參考，不能代替獸醫。連續好幾天幾乎不動、不吃，或是反應變差，請另外觀察並詢問專業人員。
-    殼色差很多、缸底很深、或是影片太暗時，可能會找不到烏龜。
+    殼色差很多、缸底很深、或是影片太暗時，可能會找不到甜甜圈。
   </footer>
 </div>
 
@@ -325,7 +325,7 @@
 <script>
 const AW = 160, AH = 90;
 const ARC = 2 * Math.PI * 88;
-const STORE_KEY = "yingxi-diary-v1";
+const STORE_KEY = "donut-diary-v1";
 
 const $ = (id) => document.getElementById(id);
 const gaugeArc = $("gaugeArc");
@@ -344,7 +344,7 @@ let shownDate = null;
 
 function loadDiary() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || localStorage.getItem("yingxi-diary-v1") || "[]");
     return Array.isArray(raw) ? raw.filter((row) => row && row.date) : [];
   } catch (err) {
     return [];
@@ -660,7 +660,7 @@ function judge(samples, detectedRatio) {
 
 function describe(health, detectedRatio) {
   if (detectedRatio < 0.3) {
-    return { name: "看得不太清楚", tip: "有找到一點殼，但時間不夠多。請讓烏龜大一點、缸底亮一點，再拍一次。" };
+    return { name: "看得不太清楚", tip: "有找到一點殼，但時間不夠多。請讓甜甜圈大一點、缸底亮一點，再拍一次。" };
   }
   if (health >= 88) return { name: "超有精神", tip: "這段影片裡手腳和游泳都很勤。維持現在的環境就很好。" };
   if (health >= 74) return { name: "活潑健康", tip: "有在游，也有在動腳。以這段影片來看，是舒服的活動量。" };
@@ -704,7 +704,7 @@ function showRecord(row) {
     $("gaugeDate").textContent = "今天還沒有紀錄";
     setGauge(null);
     $("gaugeLabel").textContent = "等一段影片";
-    $("gaugeTip").textContent = "上傳今天的烏龜影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。";
+    $("gaugeTip").textContent = "上傳今天的甜甜圈影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。";
     ["statLimb", "statSpeed", "statActive", "statSeen"].forEach((id) => { $(id).textContent = "–"; });
     drawSpark([]);
     return;
@@ -829,7 +829,7 @@ function drawBox(box) {
   octx.strokeRect(x, y, w, h);
   octx.fillStyle = "#fffaf2";
   octx.font = Math.max(14, overlay.width / 28) + "px Zen Maru Gothic, sans-serif";
-  octx.fillText("烏龜", x, Math.max(20, y - 8));
+  octx.fillText("甜甜圈", x, Math.max(20, y - 8));
 }
 
 function seekTo(video, time) {
@@ -947,7 +947,7 @@ async function analyze() {
   player.pause();
   const detectedRatio = frames ? seen / frames : 0;
   if (samples.length < 8) {
-    $("progressText").textContent = "這段影片裡幾乎沒有穩定找到烏龜。請讓黃綠殼清楚一點再試。";
+    $("progressText").textContent = "這段影片裡幾乎沒有穩定找到甜甜圈。請讓黃綠殼清楚一點再試。";
     $("liveTag").textContent = "沒找到";
     $("startBtn").disabled = false;
     $("sampleBtn").disabled = false;
@@ -1038,7 +1038,7 @@ $("exportBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(diary, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "yingxi-diary.json";
+  a.download = "donut-diary.json";
   a.click();
   URL.revokeObjectURL(a.href);
 });
