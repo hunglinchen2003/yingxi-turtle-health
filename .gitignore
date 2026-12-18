@@ -1,0 +1,9 @@
+IMG_9035.MOV
+preview-frames/
+preview-masks/
+proto-frames/
+proto-overlay/
+proto_track.py
+*.tmp
+__pycache__/
+.DS_Store

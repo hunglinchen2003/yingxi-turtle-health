@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>穎溪 · 烏龜健康分析</title>
+<meta name="description" content="每天上傳一段烏龜影片，在瀏覽器裡偵測烏龜、計算肢體活動速度，並用儀表看健康指數。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='18' ry='14' fill='%2363b85a'/%3E%3Ccircle cx='32' cy='18' r='8' fill='%238fd18a'/%3E%3Ccircle cx='29' cy='17' r='1.4' fill='%23243128'/%3E%3Ccircle cx='35' cy='17' r='1.4' fill='%23243128'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #314238;
+    --muted: #6d7d74;
+    --cream: #fffdf8;
+    --line: #f0e0cf;
+    --shadow: #f3e2d0;
+    --leaf: #2f9e6b;
+    --leaf-deep: #1f7a52;
+    --mint: #e7f7f1;
+    --peach: #ffb085;
+    --coral: #ff7b73;
+    --sun: #ffd36b;
+    --pond: #7ed0c4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: "Zen Maru Gothic", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background:
+      radial-gradient(circle at 8% 0%, #ffe8c6 0 140px, transparent 141px),
+      radial-gradient(circle at 100% 8%, #c9f4ec 0 180px, transparent 181px),
+      linear-gradient(180deg, #fff8ee, #f4fbf8 42%, #fff6ea);
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(#efd8c2 1.1px, transparent 1.2px);
+    background-size: 22px 22px;
+    opacity: 0.45;
+  }
+  .wrap { width: min(1080px, calc(100% - 28px)); margin: 0 auto; position: relative; }
+  header { display: flex; align-items: center; gap: 14px; padding: 26px 0 8px; }
+  header h1 { margin: 0; font-size: 1.7rem; font-weight: 900; letter-spacing: 0.02em; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .logo { width: 72px; height: 72px; flex: none; filter: drop-shadow(0 6px 0 #ead7c3); }
+  main { padding-bottom: 48px; }
+  .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; margin-top: 14px; }
+  .card {
+    background: var(--cream);
+    border: 3px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 8px 0 var(--shadow);
+  }
+  .gauge-card { padding: 22px 22px 18px; text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--mint); color: var(--leaf-deep);
+    border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 0.85rem;
+  }
+  .gauge-wrap { width: min(280px, 100%); margin: 8px auto 0; position: relative; }
+  .gauge-wrap svg { width: 100%; height: auto; display: block; }
+  .gauge-num {
+    position: absolute; inset: 34% 0 auto; text-align: center;
+    font-size: 3.4rem; font-weight: 900; line-height: 1; letter-spacing: -0.03em;
+  }
+  .gauge-label { margin: 0; font-size: 1.35rem; font-weight: 900; }
+  .gauge-tip { margin: 6px auto 0; max-width: 34rem; color: var(--muted); line-height: 1.55; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .stat {
+    background: #fff7ee; border-radius: 16px; padding: 10px 6px 8px;
+    border: 2px solid #f6e6d4;
+  }
+  .stat b { display: block; font-size: 1.15rem; }
+  .stat span { color: var(--muted); font-size: 0.75rem; }
+  .spark { width: 100%; height: 54px; margin-top: 12px; }
+  .upload-card { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .upload-card h2 { margin: 0; font-size: 1.35rem; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  input[type="date"] {
+    font: inherit; color: var(--ink); background: #fff;
+    border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px;
+  }
+  .drop {
+    position: relative; border: 3px dashed #efc9a4; border-radius: 22px;
+    background: #fff8f1; min-height: 148px; display: grid; place-items: center;
+    text-align: center; padding: 16px; cursor: pointer;
+  }
+  .drop.hot { background: #e7f7f1; border-color: var(--pond); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop strong { display: block; font-size: 1.05rem; }
+  .drop span { color: var(--muted); font-size: 0.85rem; }
+  .file-name { margin: 0; font-weight: 700; min-height: 1.2em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; font-weight: 900; border: 0; cursor: pointer;
+    border-radius: 999px; padding: 11px 16px;
+  }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .primary { background: var(--leaf); color: white; box-shadow: 0 4px 0 var(--leaf-deep); }
+  .primary:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 3px 0 var(--leaf-deep); }
+  .ghost { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+  .warn { background: #fff4ef; border-radius: 16px; padding: 10px 12px; color: #8a4b32; }
+  .warn p { margin: 0 0 8px; }
+  .stage-card, .chart-card, .diary-card, .howto { margin-top: 18px; padding: 18px 18px 16px; }
+  .stage-head, .section-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .stage-head h2, .section-head h2, .howto h2 { margin: 0; font-size: 1.2rem; }
+  .progress {
+    height: 14px; background: #f6e6d4; border-radius: 999px; overflow: hidden; margin: 12px 0 8px;
+  }
+  .progress > div {
+    height: 100%; width: 0; border-radius: inherit;
+    background: linear-gradient(90deg, var(--sun), var(--leaf));
+    transition: width 0.2s linear;
+  }
+  #progressText { margin: 0 0 10px; color: var(--muted); }
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 20px;
+    overflow: hidden; background: #20312b;
+  }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage video { object-fit: contain; background: #20312b; }
+  .stage canvas { pointer-events: none; }
+  .bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; align-items: end; height: 150px; margin-top: 14px; }
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%; border-radius: 10px 10px 6px 6px; min-height: 8px; background: #efe2d4;
+  }
+  .bar.on { background: var(--leaf); }
+  .bar.mid { background: #7ec8b3; }
+  .bar.low { background: var(--peach); }
+  .bar.bad { background: var(--coral); }
+  .bar-col small { color: var(--muted); font-size: 0.68rem; }
+  .diary-list { display: grid; gap: 10px; margin-top: 12px; }
+  .entry {
+    display: grid; grid-template-columns: 112px 1fr auto; gap: 12px; align-items: center;
+    background: #fff8f1; border: 2px solid #f6e6d4; border-radius: 18px; padding: 8px;
+    text-align: left; width: 100%; color: inherit; cursor: pointer;
+  }
+  .entry img, .ph {
+    width: 112px; height: 64px; object-fit: cover; border-radius: 12px; background: #d9efe8;
+  }
+  .ph { display: grid; place-items: center; font-size: 1.4rem; }
+  .entry b { font-size: 1.02rem; }
+  .entry span { display: block; color: var(--muted); font-size: 0.82rem; }
+  .score-pill {
+    font-weight: 900; background: white; border-radius: 999px; padding: 6px 10px;
+    border: 2px solid var(--line);
+  }
+  .icon-btn { background: transparent; color: var(--muted); padding: 6px 8px; box-shadow: none; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .step { background: #fff8f1; border-radius: 18px; padding: 12px; border: 2px solid #f6e6d4; }
+  .step em {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--sun); font-style: normal; font-weight: 900; margin-bottom: 6px;
+  }
+  .step p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+  footer { color: var(--muted); font-size: 0.82rem; line-height: 1.55; padding: 4px 4px 28px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .empty { color: var(--muted); margin: 8px 0 0; }
+  @media (max-width: 860px) {
+    .hero, .steps, .stats { grid-template-columns: 1fr 1fr; }
+    .hero { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .stats, .steps { grid-template-columns: 1fr 1fr; }
+    .entry { grid-template-columns: 88px 1fr; }
+    .entry .tail { grid-column: 2; display: flex; gap: 6px; align-items: center; }
+    header h1 { font-size: 1.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .primary, .progress > div { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="turtle" viewBox="0 0 120 120">
+    <ellipse cx="28" cy="70" rx="14" ry="9" fill="#8fd18a" transform="rotate(-30 28 70)"/>
+    <ellipse cx="92" cy="70" rx="14" ry="9" fill="#8fd18a" transform="rotate(30 92 70)"/>
+    <ellipse cx="36" cy="96" rx="12" ry="8" fill="#7ec47a" transform="rotate(20 36 96)"/>
+    <ellipse cx="84" cy="96" rx="12" ry="8" fill="#7ec47a" transform="rotate(-20 84 96)"/>
+    <ellipse cx="60" cy="66" rx="36" ry="30" fill="#3e8f45"/>
+    <ellipse cx="60" cy="66" rx="30" ry="24" fill="#63b85a"/>
+    <ellipse cx="60" cy="62" rx="12" ry="10" fill="#d7ef8a"/>
+    <circle cx="46" cy="74" r="5" fill="#d7ef8a"/>
+    <circle cx="74" cy="74" r="5" fill="#d7ef8a"/>
+    <circle cx="60" cy="28" r="16" fill="#8fd18a"/>
+    <circle cx="54" cy="26" r="2.2" fill="#243128"/>
+    <circle cx="66" cy="26" r="2.2" fill="#243128"/>
+    <path d="M55 33 Q60 37 65 33" fill="none" stroke="#243128" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="48" cy="32" rx="3" ry="1.6" fill="#ffb4b0" opacity="0.9"/>
+    <ellipse cx="72" cy="32" rx="3" ry="1.6" fill="#ffb4b0" opacity="0.9"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#turtle"/></svg>
+    <div>
+      <h1>穎溪健康站</h1>
+      <p>每天一段烏龜影片，看牠今天活不活潑</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <article class="card gauge-card">
+        <div class="eyebrow" id="gaugeDate">今天還沒有紀錄</div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 240 240" role="img" aria-labelledby="gaugeTitle">
+            <title id="gaugeTitle">健康指數儀表</title>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff7b73"/>
+                <stop offset="0.45" stop-color="#ffb085"/>
+                <stop offset="0.72" stop-color="#7ec8b3"/>
+                <stop offset="1" stop-color="#2f9e6b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="120" cy="120" r="88" fill="none" stroke="#f6e6d4" stroke-width="18"/>
+            <circle id="gaugeArc" cx="120" cy="120" r="88" fill="none" stroke="url(#gaugeGrad)" stroke-width="18"
+              stroke-linecap="round" transform="rotate(-90 120 120)" stroke-dasharray="552.9" stroke-dashoffset="552.9"/>
+            <use href="#turtle" x="78" y="132" width="84" height="84"/>
+          </svg>
+          <div class="gauge-num" id="gaugeNum">–</div>
+        </div>
+        <p class="gauge-label" id="gaugeLabel">等一段影片</p>
+        <p class="gauge-tip" id="gaugeTip">上傳今天的烏龜影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。</p>
+        <div class="stats">
+          <div class="stat"><b id="statLimb">–</b><span>肢體活動</span></div>
+          <div class="stat"><b id="statSpeed">–</b><span>泳速 殼長/秒</span></div>
+          <div class="stat"><b id="statActive">–</b><span>有在動的時間</span></div>
+          <div class="stat"><b id="statSeen">–</b><span>有找到烏龜</span></div>
+        </div>
+        <svg class="spark" id="spark" viewBox="0 0 320 54" aria-hidden="true"></svg>
+      </article>
+
+      <article class="card upload-card">
+        <h2>今日觀察</h2>
+        <p style="margin:0;color:var(--muted);line-height:1.55">選一天、放上一段烏龜在缸裡的影片。分析在這台裝置上完成，影片不會送出。</p>
+        <div class="row">
+          <label class="field">日期
+            <input id="date" type="date">
+          </label>
+        </div>
+        <div class="drop" id="drop">
+          <input id="file" type="file" accept="video/*" aria-label="選擇烏龜影片">
+          <div>
+            <strong>把影片拖進來，或點這裡選檔</strong>
+            <span>手機直拍、橫拍都可以。殼要清楚，淺色缸底最準。</span>
+          </div>
+        </div>
+        <p class="file-name" id="fileName">尚未選擇影片</p>
+        <div class="warn" id="replaceNote" hidden>
+          <p>這天已經有一筆紀錄。再分析會用新的結果換掉它。</p>
+          <button class="primary" id="replaceBtn" type="button">覆蓋並分析</button>
+        </div>
+        <div class="actions">
+          <button class="primary" id="startBtn" type="button">開始分析</button>
+          <button class="ghost" id="sampleBtn" type="button">用範例影片試試</button>
+          <button class="ghost" id="stopBtn" type="button" hidden>停止</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="card stage-card" id="stageCard" hidden>
+      <div class="stage-head">
+        <h2>正在看穎溪</h2>
+        <span id="liveTag" style="color:var(--muted)">準備中</span>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+      <p id="progressText">正在找出黃綠殼…</p>
+      <div class="stage">
+        <video id="player" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="section-head">
+        <h2>近兩週</h2>
+        <span style="color:var(--muted)">每天一支影片</span>
+      </div>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <section class="card diary-card">
+      <div class="section-head">
+        <h2>健康日記</h2>
+        <div class="tools">
+          <button class="ghost" id="exportBtn" type="button">下載日記</button>
+          <button class="ghost" id="importBtn" type="button">匯入</button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+      </div>
+      <div class="diary-list" id="diary"></div>
+      <p class="empty" id="diaryEmpty">日記還是空的。分析完會留在這台瀏覽器。</p>
+    </section>
+
+    <section class="card howto">
+      <h2>怎麼算的</h2>
+      <div class="steps">
+        <div class="step"><em>1</em><p>找出畫面上黃綠、圓圓的殼，畫出追蹤框。過濾器上的小標籤和黃色鉛筆會被避開。</p></div>
+        <div class="step"><em>2</em><p>先對齊殼的位置，再看外圈手腳和頭的像素變化，這樣鏡頭晃動比較不會被當成牠在動。</p></div>
+        <div class="step"><em>3</em><p>把肢體活動和相對泳速合成 0 到 100 的指數。烏龜本來就會休息，所以短暫停下來不會直接被判不健康。</p></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    健康指數是活動量參考，不能代替獸醫。連續好幾天幾乎不動、不吃，或是反應變差，請另外觀察並詢問專業人員。
+    殼色差很多、缸底很深、或是影片太暗時，可能會找不到烏龜。
+  </footer>
+</div>
+
+<canvas id="thumb" width="320" height="180" hidden></canvas>
+<canvas id="analysis" width="160" height="90" hidden></canvas>
+
+<script>
+const AW = 160, AH = 90;
+const ARC = 2 * Math.PI * 88;
+const STORE_KEY = "yingxi-diary-v1";
+
+const $ = (id) => document.getElementById(id);
+const gaugeArc = $("gaugeArc");
+const analysis = $("analysis");
+const actx = analysis.getContext("2d", { willReadFrequently: true });
+const thumbCanvas = $("thumb");
+const tctx = thumbCanvas.getContext("2d");
+const player = $("player");
+const overlay = $("overlay");
+const octx = overlay.getContext("2d");
+
+let diary = loadDiary();
+let currentSource = null;
+let runToken = 0;
+let shownDate = null;
+
+function loadDiary() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter((row) => row && row.date) : [];
+  } catch (err) {
+    return [];
+  }
+}
+function saveDiary() {
+  const slim = diary.map((row) => row);
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(slim));
+  } catch (err) {
+    const noThumb = slim.map(({ thumb, ...rest }) => rest);
+    localStorage.setItem(STORE_KEY, JSON.stringify(noThumb));
+  }
+}
+function todayISO() {
+  const d = new Date();
+  return isoFromDate(d);
+}
+function isoFromDate(d) {
+  const z = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate());
+}
+function parseDay(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+function formatDay(iso) {
+  return parseDay(iso).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", weekday: "short" });
+}
+function piece(x, pts) {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    if (x <= pts[i][0]) {
+      const [x0, y0] = pts[i - 1];
+      const [x1, y1] = pts[i];
+      const t = (x - x0) / (x1 - x0);
+      return y0 + (y1 - y0) * t;
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+function percentile(sorted, p) {
+  if (!sorted.length) return 0;
+  const i = (sorted.length - 1) * p;
+  const lo = Math.floor(i);
+  const hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function isShell(r, g, b) {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const d = mx - mn;
+  if (mx < 38 || mx > 210 || g + 12 < r || g < b + 6 || d < 12) return false;
+  let h;
+  if (mx === r) h = (g - b) / d;
+  else if (mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  let hd = (h / 6) % 1;
+  if (hd < 0) hd += 1;
+  hd *= 360;
+  const s = d / mx;
+  const v = mx / 255;
+  return hd >= 32 && hd <= 60 && s >= 0.16 && v >= 0.18 && v <= 0.8;
+}
+
+function integral(mask) {
+  const ii = new Int32Array((AW + 1) * (AH + 1));
+  const stride = AW + 1;
+  for (let y = 1; y <= AH; y++) {
+    let row = 0;
+    for (let x = 1; x <= AW; x++) {
+      row += mask[(y - 1) * AW + (x - 1)];
+      ii[y * stride + x] = ii[(y - 1) * stride + x] + row;
+    }
+  }
+  return ii;
+}
+function areaSum(ii, x0, y0, x1, y1) {
+  const W = AW + 1;
+  return ii[(y1 + 1) * W + (x1 + 1)] - ii[y0 * W + (x1 + 1)] - ii[(y1 + 1) * W + x0] + ii[y0 * W + x0];
+}
+
+function findTurtle(imageData, prev) {
+  const src = imageData.data;
+  const mask = new Uint8Array(AW * AH);
+  const gray = new Uint8Array(AW * AH);
+  const xs = [];
+  const ys = [];
+  for (let y = 0; y < AH; y++) {
+    for (let x = 0; x < AW; x++) {
+      const p = (y * AW + x) * 4;
+      const r = src[p], g = src[p + 1], b = src[p + 2];
+      gray[y * AW + x] = (r * 30 + g * 59 + b * 11) / 100;
+      if (isShell(r, g, b)) {
+        mask[y * AW + x] = 1;
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+  }
+  if (xs.length < 12) return { gray, box: null };
+
+  const ii = integral(mask);
+  const den = new Int16Array(AW * AH);
+  const rad = 5;
+  for (let y = 0; y < AH; y++) {
+    const y0 = Math.max(0, y - rad);
+    const y1 = Math.min(AH - 1, y + rad);
+    for (let x = 0; x < AW; x++) {
+      const x0 = Math.max(0, x - rad);
+      const x1 = Math.min(AW - 1, x + rad);
+      den[y * AW + x] = areaSum(ii, x0, y0, x1, y1);
+    }
+  }
+
+  const peaks = [];
+  for (let y = 1; y < AH - 1; y++) {
+    for (let x = 1; x < AW - 1; x++) {
+      const d = den[y * AW + x];
+      if (d < 14) continue;
+      let maxN = d;
+      for (let oy = -2; oy <= 2 && maxN <= d; oy++) {
+        for (let ox = -2; ox <= 2; ox++) {
+          const n = den[(y + oy) * AW + (x + ox)];
+          if (n > maxN) maxN = n;
+        }
+      }
+      if (d < maxN) continue;
+      let n = 0, minx = AW, miny = AH, maxx = 0, maxy = 0;
+      for (let i = 0; i < xs.length; i++) {
+        const dx = xs[i] - x, dy = ys[i] - y;
+        if (dx * dx + dy * dy <= 144) {
+          n++;
+          if (xs[i] < minx) minx = xs[i];
+          if (xs[i] > maxx) maxx = xs[i];
+          if (ys[i] < miny) miny = ys[i];
+          if (ys[i] > maxy) maxy = ys[i];
+        }
+      }
+      if (n < 12) continue;
+      const bw = maxx - minx + 1;
+      const bh = maxy - miny + 1;
+      const aspect = Math.max(bw, bh) / Math.max(1, Math.min(bw, bh));
+      if (aspect > 2.2) continue;
+      const fill = n / (bw * bh);
+      let luma = 0, bright = 0, count = 0;
+      for (let yy = Math.max(0, y - 8); yy <= Math.min(AH - 1, y + 8); yy++) {
+        for (let xx = Math.max(0, x - 8); xx <= Math.min(AW - 1, x + 8); xx++) {
+          const ddx = xx - x, ddy = yy - y;
+          if (ddx * ddx + ddy * ddy > 64) continue;
+          const gv = gray[yy * AW + xx];
+          luma += gv;
+          if (gv > 120) bright++;
+          count++;
+        }
+      }
+      luma = count ? luma / count : 0;
+      bright = count ? bright / count : 0;
+      const shellish = luma >= 108 ? 1 : luma >= 96 ? 0.35 : 0.08;
+      const shape = aspect < 1.7 && fill >= 0.12 ? 1 : 0.2;
+      let score = d * (0.35 + bright) * shellish * shape * (0.45 + fill);
+      if (prev) score /= 1 + Math.hypot(x - prev.x, y - prev.y) * 0.05;
+      peaks.push({ score, x, y });
+    }
+  }
+  peaks.sort((a, b) => b.score - a.score);
+  const kept = [];
+  for (const peak of peaks) {
+    if (kept.every((k) => Math.hypot(k.x - peak.x, k.y - peak.y) > 14)) kept.push(peak);
+    if (kept.length >= 3) break;
+  }
+  if (!kept.length || kept[0].score < 0.8) return { gray, box: null };
+
+  const peak = kept[0];
+  const near = [];
+  for (let i = 0; i < xs.length; i++) {
+    const dist = Math.hypot(xs[i] - peak.x, ys[i] - peak.y);
+    if (dist <= 22) near.push(dist);
+  }
+  near.sort((a, b) => a - b);
+  if (near.length < 8) return { gray, box: null };
+  let cut = near.length;
+  for (let i = 1; i < near.length; i++) {
+    if (near[i] - near[i - 1] > 3.2 && near[i - 1] > 6) {
+      cut = i;
+      break;
+    }
+  }
+  const radius = clamp(near[Math.max(0, cut - 1)] + 1.5, 8, 20);
+  let minx = AW, miny = AH, maxx = 0, maxy = 0, sx = 0, sy = 0, n = 0;
+  for (let i = 0; i < xs.length; i++) {
+    if (Math.hypot(xs[i] - peak.x, ys[i] - peak.y) <= radius) {
+      if (xs[i] < minx) minx = xs[i];
+      if (xs[i] > maxx) maxx = xs[i];
+      if (ys[i] < miny) miny = ys[i];
+      if (ys[i] > maxy) maxy = ys[i];
+      sx += xs[i];
+      sy += ys[i];
+      n++;
+    }
+  }
+  if (n < 8) return { gray, box: null };
+  const pad = 3;
+  const box = {
+    minx: Math.max(0, minx - pad),
+    miny: Math.max(0, miny - pad),
+    maxx: Math.min(AW - 1, maxx + pad),
+    maxy: Math.min(AH - 1, maxy + pad),
+    cx: sx / n,
+    cy: sy / n,
+    x: peak.x,
+    y: peak.y,
+    score: peak.score
+  };
+  return { gray, box };
+}
+
+function cameraShift(prevGray, gray, box) {
+  const spots = [
+    [10, 8], [AW / 2, 8], [AW - 12, 8],
+    [10, AH / 2], [AW - 12, AH / 2],
+    [10, AH - 10], [AW / 2, AH - 10], [AW - 12, AH - 10]
+  ];
+  const shifts = [];
+  for (const spot of spots) {
+    const x = spot[0] | 0;
+    const y = spot[1] | 0;
+    if (x > box.minx - 4 && x < box.maxx + 4 && y > box.miny - 4 && y < box.maxy + 4) continue;
+    let best = Infinity, bdx = 0, bdy = 0;
+    for (let dy = -6; dy <= 6; dy += 2) {
+      for (let dx = -6; dx <= 6; dx += 2) {
+        let sad = 0, seen = 0;
+        for (let oy = -2; oy <= 2; oy++) {
+          for (let ox = -2; ox <= 2; ox++) {
+            const x2 = x + ox, y2 = y + oy, x1 = x2 - dx, y1 = y2 - dy;
+            if (x2 < 0 || y2 < 0 || x1 < 0 || y1 < 0 || x2 >= AW || y2 >= AH || x1 >= AW || y1 >= AH) continue;
+            sad += Math.abs(gray[y2 * AW + x2] - prevGray[y1 * AW + x1]);
+            seen++;
+          }
+        }
+        if (seen >= 16 && sad < best) {
+          best = sad;
+          bdx = dx;
+          bdy = dy;
+        }
+      }
+    }
+    if (best < Infinity) shifts.push({ dx: bdx, dy: bdy, sad: best / 25 });
+  }
+  if (shifts.length < 3) return null;
+  shifts.sort((a, b) => a.sad - b.sad);
+  const use = shifts.slice(0, Math.max(3, Math.ceil(shifts.length / 2)));
+  if (use[0].sad > 28) return null;
+  const mid = (arr) => arr.slice().sort((a, b) => a - b)[(arr.length / 2) | 0];
+  return { dx: mid(use.map((s) => s.dx)), dy: mid(use.map((s) => s.dy)) };
+}
+
+function limbEnergy(prevGray, gray, prev, box) {
+  const bodyDx = box.cx - prev.cx;
+  const bodyDy = box.cy - prev.cy;
+  const shellW = prev.bw;
+  const shellH = prev.bh;
+  const rad = Math.max(shellW, shellH) / 2;
+  const padX = Math.round(shellW * 0.42);
+  const padY = Math.round(shellH * 0.42);
+  const minx = clamp(Math.floor(Math.min(prev.minx, box.minx) - padX), 0, AW - 1);
+  const miny = clamp(Math.floor(Math.min(prev.miny, box.miny) - padY), 0, AH - 1);
+  const maxx = clamp(Math.ceil(Math.max(prev.maxx, box.maxx) + padX), 0, AW - 1);
+  const maxy = clamp(Math.ceil(Math.max(prev.maxy, box.maxy) + padY), 0, AH - 1);
+  let outer = 0, on = 0, inner = 0, inn = 0;
+  for (let y = miny; y <= maxy; y++) {
+    for (let x = minx; x <= maxx; x++) {
+      const dist = Math.hypot(x - box.cx, y - box.cy);
+      const x1 = Math.round(x - bodyDx);
+      const y1 = Math.round(y - bodyDy);
+      if (x1 < 0 || y1 < 0 || x1 >= AW || y1 >= AH) continue;
+      const diff = Math.abs(gray[y * AW + x] - prevGray[y1 * AW + x1]);
+      if (dist > rad * 0.78) { outer += diff; on++; }
+      else if (dist < rad * 0.42) { inner += diff; inn++; }
+    }
+  }
+  const limb = on ? outer / on : 0;
+  const core = inn ? inner / inn : 0;
+  return Math.max(0, limb - core * 0.45);
+}
+
+function judge(samples, detectedRatio) {
+  const limbs = samples.map((sample) => sample.limb);
+  const speedValues = samples.map((sample) => sample.speed).filter((speed) => speed > 0);
+  const limbSorted = limbs.slice().sort((a, b) => a - b);
+  const speedSorted = speedValues.slice().sort((a, b) => a - b);
+  const limbP75 = percentile(limbSorted, 0.75);
+  const speedMed = speedValues.length ? percentile(speedSorted, 0.5) : 0;
+  const moving = samples.filter((sample) => sample.limb > 7 || sample.speed > 0.16).length;
+  const activeRatio = samples.length ? moving / samples.length : 0;
+  const limbScore = piece(limbP75, [[0, 30], [4, 48], [8, 64], [12, 76], [18, 88], [28, 96]]);
+  const swimScore = piece(speedMed, [[0, 32], [0.05, 48], [0.14, 66], [0.28, 80], [0.5, 90], [0.85, 96]]);
+  let health = limbScore * 0.72 + swimScore * 0.28;
+  if (activeRatio < 0.1) health = Math.min(health, 46);
+  else if (activeRatio < 0.22) health = Math.min(health, 66);
+  if (detectedRatio < 0.3) health = Math.min(health, 55);
+  const limbIndex = Math.round(piece(limbP75, [[0, 4], [6, 32], [14, 62], [24, 86], [34, 100]]));
+  return {
+    health: Math.round(clamp(health, 0, 100)),
+    limbIndex,
+    limbP75,
+    speedMed,
+    activeRatio
+  };
+}
+
+function describe(health, detectedRatio) {
+  if (detectedRatio < 0.3) {
+    return { name: "看得不太清楚", tip: "有找到一點殼，但時間不夠多。請讓烏龜大一點、缸底亮一點，再拍一次。" };
+  }
+  if (health >= 88) return { name: "超有精神", tip: "這段影片裡手腳和游泳都很勤。維持現在的環境就很好。" };
+  if (health >= 74) return { name: "活潑健康", tip: "有在游，也有在動腳。以這段影片來看，是舒服的活動量。" };
+  if (health >= 58) return { name: "狀態平穩", tip: "有活動，也有停下來。烏龜本來就會休息，不一定代表不舒服。" };
+  if (health >= 40) return { name: "活動偏少", tip: "這段影片裡動得不多。可以看看是不是在休息，以及水溫和食慾。" };
+  return { name: "幾乎沒動", tip: "如果連續好幾天都這樣，建議多觀察食慾和反應。這不是診斷。" };
+}
+
+function setGauge(health) {
+  const value = health == null ? 0 : health;
+  gaugeArc.style.transition = "stroke-dashoffset 0.7s ease";
+  gaugeArc.setAttribute("stroke-dashoffset", String(ARC * (1 - value / 100)));
+  $("gaugeNum").textContent = health == null ? "–" : String(health);
+}
+
+function drawSpark(series) {
+  const svg = $("spark");
+  svg.replaceChildren();
+  if (!series || series.length < 2) return;
+  const ns = "http://www.w3.org/2000/svg";
+  const path = document.createElementNS(ns, "path");
+  const max = Math.max(20, ...series);
+  let d = "";
+  series.forEach((v, i) => {
+    const x = (i / (series.length - 1)) * 320;
+    const y = 48 - (v / max) * 40;
+    d += (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1) + " ";
+  });
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "#2f9e6b");
+  path.setAttribute("stroke-width", "3");
+  path.setAttribute("stroke-linejoin", "round");
+  path.setAttribute("stroke-linecap", "round");
+  svg.appendChild(path);
+}
+
+function showRecord(row) {
+  shownDate = row ? row.date : null;
+  if (!row) {
+    $("gaugeDate").textContent = "今天還沒有紀錄";
+    setGauge(null);
+    $("gaugeLabel").textContent = "等一段影片";
+    $("gaugeTip").textContent = "上傳今天的烏龜影片後，這裡會出現活動健康指數。指數看的是游泳和手腳活動，不是看病。";
+    ["statLimb", "statSpeed", "statActive", "statSeen"].forEach((id) => { $(id).textContent = "–"; });
+    drawSpark([]);
+    return;
+  }
+  const tone = describe(row.health, row.detectedRatio);
+  $("gaugeDate").textContent = formatDay(row.date) + " · " + tone.name;
+  setGauge(row.health);
+  $("gaugeLabel").textContent = tone.name;
+  $("gaugeTip").textContent = tone.tip;
+  $("statLimb").textContent = row.limbIndex;
+  $("statSpeed").textContent = Number(row.speed || 0).toFixed(2);
+  $("statActive").textContent = Math.round(row.activeRatio * 100) + "%";
+  $("statSeen").textContent = Math.round(row.detectedRatio * 100) + "%";
+  drawSpark(row.series || []);
+}
+
+function renderBars() {
+  const holder = $("bars");
+  holder.replaceChildren();
+  const end = parseDay($("date").value || todayISO());
+  for (let i = 13; i >= 0; i--) {
+    const day = new Date(end);
+    day.setDate(end.getDate() - i);
+    const iso = isoFromDate(day);
+    const row = diary.find((item) => item.date === iso);
+    const col = document.createElement("div");
+    col.className = "bar-col";
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    if (row) {
+      bar.style.height = Math.max(10, row.health) + "%";
+      bar.classList.add(row.health >= 74 ? "on" : row.health >= 58 ? "mid" : row.health >= 40 ? "low" : "bad");
+      bar.title = iso + "　" + row.health;
+    } else {
+      bar.style.height = "8px";
+      bar.title = iso + "　尚未紀錄";
+    }
+    const label = document.createElement("small");
+    label.textContent = String(day.getDate());
+    col.append(bar, label);
+    col.addEventListener("click", () => { if (row) showRecord(row); });
+    holder.appendChild(col);
+  }
+}
+
+function renderDiary() {
+  const list = $("diary");
+  list.replaceChildren();
+  const rows = diary.slice().sort((a, b) => b.date.localeCompare(a.date));
+  $("diaryEmpty").hidden = rows.length > 0;
+  rows.forEach((row) => {
+    const btn = document.createElement("div");
+    btn.className = "entry";
+    if (row.thumb) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = row.thumb;
+      btn.appendChild(img);
+    } else {
+      const ph = document.createElement("div");
+      ph.className = "ph";
+      ph.textContent = "🐢";
+      btn.appendChild(ph);
+    }
+    const text = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = formatDay(row.date) + "　" + describe(row.health, row.detectedRatio).name;
+    const meta = document.createElement("span");
+    meta.textContent = "肢體 " + row.limbIndex + "　泳速 " + Number(row.speed || 0).toFixed(2) + " 殼長/秒　約 " + Math.round(row.distance || 0) + " 個殼長";
+    text.append(title, meta);
+    const tail = document.createElement("div");
+    tail.className = "tail";
+    const pill = document.createElement("div");
+    pill.className = "score-pill";
+    pill.textContent = row.health;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "icon-btn";
+    del.textContent = "刪除";
+    del.addEventListener("click", (event) => {
+      event.stopPropagation();
+      diary = diary.filter((item) => item.date !== row.date);
+      saveDiary();
+      renderAll();
+    });
+    tail.append(pill, del);
+    btn.append(text, tail);
+    btn.addEventListener("click", () => showRecord(row));
+    list.appendChild(btn);
+  });
+}
+
+function renderAll() {
+  renderBars();
+  renderDiary();
+  const preferred = diary.find((item) => item.date === ($("date").value || todayISO()))
+    || diary.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
+  showRecord(preferred || null);
+}
+
+function syncOverlay() {
+  const rect = player.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  overlay.width = Math.max(2, Math.round(rect.width * dpr));
+  overlay.height = Math.max(2, Math.round(rect.height * dpr));
+}
+
+function drawBox(box) {
+  syncOverlay();
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  if (!box) return;
+  const sx = overlay.width / AW;
+  const sy = overlay.height / AH;
+  const x = box.minx * sx;
+  const y = box.miny * sy;
+  const w = (box.maxx - box.minx) * sx;
+  const h = (box.maxy - box.miny) * sy;
+  octx.lineWidth = Math.max(3, overlay.width / 160);
+  octx.strokeStyle = "#fffaf2";
+  octx.strokeRect(x - 2, y - 2, w + 4, h + 4);
+  octx.strokeStyle = "#2f9e6b";
+  octx.strokeRect(x, y, w, h);
+  octx.fillStyle = "#fffaf2";
+  octx.font = Math.max(14, overlay.width / 28) + "px Zen Maru Gothic, sans-serif";
+  octx.fillText("烏龜", x, Math.max(20, y - 8));
+}
+
+function seekTo(video, time) {
+  return new Promise((resolve) => {
+    const target = Math.min(Math.max(0, time), Math.max(0, (video.duration || time) - 0.04));
+    if (Math.abs(video.currentTime - target) < 0.03) {
+      resolve();
+      return;
+    }
+    const done = () => {
+      video.removeEventListener("seeked", done);
+      resolve();
+    };
+    video.addEventListener("seeked", done);
+    try { video.currentTime = target; }
+    catch (err) { video.removeEventListener("seeked", done); resolve(); }
+  });
+}
+
+const hints = ["正在找黃綠殼…", "對齊殼的位置，把鏡頭晃動扣掉…", "在數手腳和頭的活動…", "快好了，正在畫健康指數…"];
+
+async function analyze() {
+  if (!currentSource) {
+    $("fileName").textContent = "請先選一支影片，或用範例影片。";
+    return;
+  }
+  const date = $("date").value || todayISO();
+  const token = ++runToken;
+  $("replaceNote").hidden = true;
+  $("startBtn").disabled = true;
+  $("sampleBtn").disabled = true;
+  $("stopBtn").hidden = false;
+  $("stageCard").hidden = false;
+  $("stageCard").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("progressBar").style.width = "0%";
+  $("progressText").textContent = hints[0];
+  try {
+
+  if (player.src && player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
+  const videoUrl = currentSource.kind === "url" ? currentSource.url : URL.createObjectURL(currentSource.file);
+  await new Promise((resolve, reject) => {
+    player.onloadedmetadata = () => resolve();
+    player.onerror = () => reject(new Error("影片讀不到"));
+    player.src = videoUrl;
+    if (player.readyState >= 1) resolve();
+  });
+  player.muted = true;
+  player.pause();
+
+  let prev = null;
+  let prevGray = null;
+  let frames = 0;
+  let seen = 0;
+  const samples = [];
+  const series = [];
+  let distance = 0;
+  let thumb = "";
+  let bestScore = 0;
+  const duration = player.duration || 0;
+  const step = duration > 180 ? 0.4 : 0.25;
+
+  for (let now = 0; now < duration - 0.05; now += step) {
+    if (token !== runToken) break;
+    await seekTo(player, now);
+    const dt = step;
+    frames++;
+    actx.drawImage(player, 0, 0, AW, AH);
+    const found = findTurtle(actx.getImageData(0, 0, AW, AH), prev);
+    drawBox(found.box);
+    if (found.box) {
+      seen++;
+      $("liveTag").textContent = "找到了";
+      const shellW = found.box.maxx - found.box.minx + 1;
+      const shellH = found.box.maxy - found.box.miny + 1;
+      if (prev && prevGray) {
+        const limb = limbEnergy(prevGray, found.gray, prev, found.box);
+        series.push(limb);
+        let speed = 0;
+        const cam = cameraShift(prevGray, found.gray, found.box);
+        if (cam) {
+          const swim = Math.hypot(found.box.cx - prev.cx - cam.dx, found.box.cy - prev.cy - cam.dy);
+          speed = Math.min(1.3, swim / Math.max(6, Math.hypot(shellW, shellH)) / dt);
+          distance += speed * dt;
+        }
+        samples.push({ limb, speed });
+      }
+      if (found.box.score > bestScore) {
+        bestScore = found.box.score;
+        tctx.drawImage(player, 0, 0, 320, 180);
+        tctx.strokeStyle = "#2f9e6b";
+        tctx.lineWidth = 4;
+        tctx.strokeRect(found.box.minx * 2, found.box.miny * 2, shellW * 2, shellH * 2);
+        thumb = thumbCanvas.toDataURL("image/jpeg", 0.72);
+      }
+      prev = { cx: found.box.cx, cy: found.box.cy, x: found.box.x, y: found.box.y, minx: found.box.minx, miny: found.box.miny, maxx: found.box.maxx, maxy: found.box.maxy, bw: shellW, bh: shellH };
+      prevGray = found.gray;
+    } else {
+      $("liveTag").textContent = "尋找殼…";
+      prev = null;
+      prevGray = null;
+    }
+    const pct = duration ? Math.min(100, (now / duration) * 100) : 0;
+    $("progressBar").style.width = pct.toFixed(1) + "%";
+    $("progressText").textContent = hints[Math.min(hints.length - 1, Math.floor(pct / 28))] + "　" + Math.round(pct) + "%";
+    if (duration && now >= duration - 0.08) break;
+  }
+
+  $("startBtn").disabled = false;
+  $("sampleBtn").disabled = false;
+  $("stopBtn").hidden = true;
+  if (token !== runToken) {
+    $("progressText").textContent = "已停止。";
+    return;
+  }
+  player.pause();
+  const detectedRatio = frames ? seen / frames : 0;
+  if (samples.length < 8) {
+    $("progressText").textContent = "這段影片裡幾乎沒有穩定找到烏龜。請讓黃綠殼清楚一點再試。";
+    $("liveTag").textContent = "沒找到";
+    $("startBtn").disabled = false;
+    $("sampleBtn").disabled = false;
+    $("stopBtn").hidden = true;
+    return;
+  }
+  const result = judge(samples, detectedRatio);
+  const seriesStep = Math.max(1, Math.floor(series.length / 32));
+  const compact = [];
+  for (let i = 0; i < series.length; i += seriesStep) compact.push(Math.round(series[i]));
+  const row = {
+    date,
+    health: result.health,
+    limbIndex: result.limbIndex,
+    limbP75: Math.round(result.limbP75 * 10) / 10,
+    speed: Math.round(result.speedMed * 100) / 100,
+    distance: Math.round(distance * 10) / 10,
+    activeRatio: result.activeRatio,
+    detectedRatio,
+    duration: Math.round(duration),
+    thumb,
+    series: compact.slice(0, 36),
+    createdAt: new Date().toISOString()
+  };
+  diary = diary.filter((item) => item.date !== date);
+  diary.push(row);
+  saveDiary();
+  $("progressBar").style.width = "100%";
+  $("progressText").textContent = "分析完成。健康指數 " + row.health + "。";
+  $("liveTag").textContent = "完成";
+  renderAll();
+  showRecord(row);
+  document.querySelector(".gauge-card").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    $("progressText").textContent = "這支影片沒辦法播放。請換一支 mp4 或 mov。";
+    $("stageCard").hidden = false;
+  } finally {
+    $("startBtn").disabled = false;
+    $("sampleBtn").disabled = false;
+    $("stopBtn").hidden = true;
+  }
+}
+
+function setFile(file) {
+  currentSource = file ? { kind: "file", file, name: file.name } : null;
+  $("fileName").textContent = file ? file.name : "尚未選擇影片";
+  $("replaceNote").hidden = true;
+}
+
+$("date").value = todayISO();
+$("date").max = todayISO();
+$("file").addEventListener("change", () => {
+  const file = $("file").files && $("file").files[0];
+  if (file) setFile(file);
+});
+const drop = $("drop");
+["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => {
+  event.preventDefault();
+  drop.classList.add("hot");
+}));
+["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => {
+  event.preventDefault();
+  drop.classList.remove("hot");
+}));
+drop.addEventListener("drop", (event) => {
+  const file = event.dataTransfer.files && event.dataTransfer.files[0];
+  if (file && file.type.startsWith("video/")) setFile(file);
+});
+
+function hasRecord(date) { return diary.some((item) => item.date === date); }
+$("startBtn").addEventListener("click", () => {
+  const date = $("date").value || todayISO();
+  if (hasRecord(date)) $("replaceNote").hidden = false;
+  else analyze();
+});
+$("replaceBtn").addEventListener("click", analyze);
+$("stopBtn").addEventListener("click", () => { runToken++; });
+$("sampleBtn").addEventListener("click", () => {
+  currentSource = { kind: "url", url: "sample-turtle.mp4", name: "範例影片" };
+  $("fileName").textContent = "範例影片";
+  $("replaceNote").hidden = true;
+  const date = $("date").value || todayISO();
+  if (hasRecord(date)) $("replaceNote").hidden = false;
+  else analyze();
+});
+
+$("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(diary, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "yingxi-diary.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async () => {
+  const file = $("importFile").files && $("importFile").files[0];
+  if (!file) return;
+  try {
+    const incoming = JSON.parse(await file.text());
+    if (!Array.isArray(incoming)) throw new Error("bad");
+    const map = new Map(diary.map((row) => [row.date, row]));
+    incoming.forEach((row) => {
+      if (row && typeof row.date === "string" && typeof row.health === "number") map.set(row.date, row);
+    });
+    diary = Array.from(map.values());
+    saveDiary();
+    renderAll();
+  } catch (err) {
+    $("fileName").textContent = "這份日記檔讀不起來。";
+  }
+  $("importFile").value = "";
+});
+$("date").addEventListener("change", renderBars);
+
+gaugeArc.setAttribute("stroke-dasharray", String(ARC));
+renderAll();
+</script>
+</body>
+</html>
